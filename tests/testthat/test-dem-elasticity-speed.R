@@ -37,13 +37,17 @@ test_that("fix 8: Clayton rows and estimate are the exact integrals, the SE matc
   ET <- .dem_latent(xb, ms) * .dem_sbp(zg, ms)
   ext <- -gP * (log(.dem_sbp(zg + h, ms)) - log(.dem_sbp(zg - h, ms))) / (2 * h)
   sl <- (.dem_logpart(xb + bP * h, zg + gP * h, ms) - .dem_logpart(xb - bP * h, zg - gP * h, ms)) / (2 * h)
-  expect_identical(unname(el$ET), unname(ET))
-  expect_identical(unname(el$extensive), unname(ext))
-  expect_identical(unname(el$total), unname(-bP + ext))
-  expect_identical(unname(el$slope_participants), unname(sl))
-  expect_identical(unname(el$intensive), rep(-bP, 6))
+  ## bitwise on the reference platform (complete suite); in CRAN mode to 1e-12 (relative), because the last
+  ## bits differ across platforms (macOS, R 4.5.3: differences of about 2e-16 in GitHub Actions, 5 Dec 2026)
+  same8 <- if (identical(Sys.getenv("NOT_CRAN"), "true")) function(a, b) expect_identical(a, b) else
+    function(a, b) expect_equal(a, b, tolerance = 1e-12)
+  same8(unname(el$ET), unname(ET))
+  same8(unname(el$extensive), unname(ext))
+  same8(unname(el$total), unname(-bP + ext))
+  same8(unname(el$slope_participants), unname(sl))
+  same8(unname(el$intensive), rep(-bP, 6))
   ag <- attr(el, "aggregate")
-  expect_identical(ag[["estimate"]], sum(ET * (-bP + ext)) / sum(ET))
+  same8(ag[["estimate"]], sum(ET * (-bP + ext)) / sum(ET))
   ## standard error: fast against the exact delta method
   se_ex <- .dem_elas_se(fit, D, PC8, fast = FALSE)
   expect_true(is.finite(ag[["se"]]) && ag[["se"]] > 0)
