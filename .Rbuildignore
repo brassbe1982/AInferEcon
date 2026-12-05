@@ -1,0 +1,15 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.claude$
+^PLUGIN_CONTRACT\.md$
+^README\.md$
+^LICENSE\.md$
+^\.github$
+^\.gitignore$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^data-raw$
+^tests/testthat/_problems$
+^inst/montecarlo/results/raw$
+^inst/scripts/paper[0-9]+$
+^\.gitattributes$

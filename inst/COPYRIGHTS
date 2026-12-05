@@ -1,0 +1,81 @@
+AInferEcon: copyright and licence of third-party data
+======================================================
+
+The package code is under the MIT licence (see LICENSE). Some data sets
+shipped in data/ contain third-party material. That material keeps its own
+licence, as listed below.
+
+-----------------------------------------------------------------------
+data/model_capability.rda  (data set `model_capability`)
+-----------------------------------------------------------------------
+
+Source 1: Epoch AI, "Epoch Capabilities Index" (ECI estimates, credible
+          intervals, release dates and model metadata).
+          File:    https://epoch.ai/data/eci_scores.csv
+          Page:    https://epoch.ai/eci
+Source 2: Epoch AI, "Data on AI models" (all AI models).
+          File:    https://epoch.ai/data/all_ai_models.csv
+          Page:    https://epoch.ai/data/ai-models
+Copyright: Epoch AI.
+Licence:   Creative Commons Attribution 4.0 International (CC BY 4.0),
+           https://creativecommons.org/licenses/by/4.0/
+           ("free to use, distribute, and reproduce provided the source and
+           authors are credited").
+Accessed:  2 December 2026 (versions before 0.1.0 gave 3 December 2026,
+           written by a machine clock that ran one day ahead).
+Modified:  subset and joined. The extract has the following changes:
+           - it keeps the models in the ECI file (language models);
+           - it keeps selected columns;
+           - it joins parameter counts and training compute from the AI
+             models file on model name (rules in data-raw/model_capability.R);
+           - it adds a model_id key and provenance columns.
+           Epoch AI does not endorse this extract or the package.
+Attribution: Epoch AI, "Epoch Capabilities Index" and "Data on AI models",
+           epoch.ai, accessed 2 December 2026, CC BY 4.0; modified (subset
+           and joined).
+
+-----------------------------------------------------------------------
+data/token_prices.rda  (data set `token_prices`)
+-----------------------------------------------------------------------
+
+This data set holds list prices (facts). They were compiled by hand by the
+package author from the public pricing pages of Anthropic, OpenAI, Google
+and xAI. It is the author's own compilation and is under the package licence
+(MIT). Each row gives its source page in `source_url` and the day it was
+read in `access_date`. Product and model names belong to their owners.
+
+-----------------------------------------------------------------------
+data/metr_horizon.rda  (data set `metr_horizon`)
+data/metr_tasks.rda    (data set `metr_tasks`)
+-----------------------------------------------------------------------
+
+Source 1: METR, "Time Horizon 1.1" benchmark results (50% and 80% time
+          horizons with intervals, release dates, record-setting flags,
+          doubling times).
+          File:    https://metr.org/assets/benchmark_results_1_1.yaml
+Source 2: METR, "Time Horizon 1.1" task results (per-agent task-level
+          successes, runs, human times, task weights and published
+          logistic coefficients).
+          File:    https://metr.org/assets/task_results_1_1.yaml
+Copyright: METR (Model Evaluation and Threat Research).
+Licence:   Creative Commons Attribution 4.0 International (CC BY 4.0),
+           https://creativecommons.org/licenses/by/4.0/
+Accessed:  2 December 2026 (recorded as 3 December 2026 by a machine clock
+           that ran one day ahead; the data sets keep the recorded date).
+Modified:  - metr_horizon: selected fields of Source 1, one row per model,
+             provenance columns added (source URL, access date, SHA-256,
+             evidence grade);
+           - metr_tasks: Source 2 trimmed to agent, release date, task,
+             human minutes, successes, runs, task weight and the published
+             coefficients, one row per agent and task; a task-family column
+             added, and (from version 0.1.0) a model_key column linking each
+             agent to metr_horizon, matched by hand by the package author.
+           Build scripts: data-raw/metr_horizon.R and data-raw/metr_tasks.R.
+           METR does not endorse these extracts or the package.
+Not shipped: METR's Q4 2026 figure files (horizons pooled over TH1.1 and
+           TH2, and the frontier doubling trend) state no licence. They are
+           fetch-only: tests that use them run only when the user places
+           them under ie_data_path().
+Attribution: Source: METR, "Time Horizon 1.1" benchmark and task results,
+           metr.org, accessed 2 December 2026, CC BY 4.0; modified (subset
+           and trimmed; family and model_key columns added).

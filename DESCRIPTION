@@ -1,0 +1,36 @@
+Package: AInferEcon
+Type: Package
+Title: Inference Economics: Token Pricing, Demand, Markets and Growth
+Version: 0.1.0
+Authors@R: c(
+    person("Ibrahim", "Niankara", email = "Ibrahim.niankara@aau.ac.ae",
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0001-7049-0859")),
+    person("BRASS Digital Lab", role = "fnd",
+           comment = "LLC registered in Burkina Faso, RCCM BF-OUA-01-2026-B13-02466; https://brassbe1982-bdlweb.share.connect.posit.cloud/"),
+    person("Epoch AI", role = "cph",
+           comment = "data in 'model_capability' (CC BY 4.0); see inst/COPYRIGHTS"),
+    person("METR", role = "cph",
+           comment = "data in 'metr_horizon' and 'metr_tasks' (CC BY 4.0); see inst/COPYRIGHTS"))
+Description: Tools for the economics of artificial intelligence inference, in
+    which metered tokens are the unit of a quality-differentiated,
+    capacity-constrained service. The package covers token tariffs and
+    nonlinear pricing, quality-adjusted price indices, token production
+    functions with test-time compute, agent task economics, copula two-part
+    models of token demand, rebound (Jevons) decompositions, oligopoly with a
+    competitive open-weight fringe, compute capacity and scarcity, a general
+    equilibrium engine of the token economy and token-augmented growth. Each
+    model ships with a simulator with known truth. The framework builds on
+    Niankara et al. (2025) <doi:10.1109/GCET68529.2025.11450624>.
+License: MIT + file LICENSE
+URL: https://github.com/brassbe1982/AInferEcon
+BugReports: https://github.com/brassbe1982/AInferEcon/issues
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Suggests: testthat (>= 3.0.0), sandwich, jsonlite, sampleSelection, statmod, plm, ivreg, fixest
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1
+Imports: stats, utils, numDeriv
+LazyData: true
+LazyDataCompression: xz

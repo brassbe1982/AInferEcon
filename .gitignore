@@ -1,0 +1,7 @@
+.Rproj.user
+.Rhistory
+.RData
+*.Rproj
+inst/montecarlo/results/raw/
+tests/testthat/_problems/
+.claude/

@@ -1,0 +1,105 @@
+# AInferEcon 0.1.0
+
+First release. Compared with the development versions, no estimator,
+simulator or truth function returns different numbers, except the standard
+error of `dem_elasticity()` for copulas without closed forms, which changes
+within numerical tolerance (see below).
+
+## Data
+
+* `token_prices` and `model_capability`: the read dates are corrected to
+  2026-12-02 (`access_date`, and `snapshot_date` of `token_prices`). The
+  pages and files were read on 2 Dec 2026; earlier versions gave 2026-12-03,
+  written by a machine clock that ran one day ahead. No price or capability
+  value changes. The default lookup date of the `tok_` and `idx_` functions on
+  `token_prices` (its latest snapshot date) is therefore 2026-12-02: code that
+  asks for 2026-12-03 explicitly now finds no row in force. Six `note` texts
+  of `token_prices` are reworded (no value changes).
+* `metr_tasks` gains `model_key`, the agent's key in `metr_horizon`, as an
+  11th column (the link is not in METR's files; it was matched by hand and
+  is checked by release date and by the 50% horizon implied by the published
+  coefficients). The other columns are unchanged. The METR datasets keep
+  their recorded `access_date` (2026-12-03); the help pages say they were
+  read on 2 Dec 2026.
+
+## New
+
+* `idx_capability_map()` and `idx_capability_table()`: the explicit map of
+  the eight posted model ids whose record in `model_capability` has another
+  id, and the capability table with those ids added, for the `capability`
+  argument of `idx_panel()`.
+* `idx_panel()` returns class `c("idx_panel", "data.frame")`, and a `[`
+  method keeps the `idx_meta` settings when the panel is subset.
+
+## Changes
+
+* `ge_path()` and `ge_mc()` restore the caller's random-number state on
+  exit, as the other simulators do. The paths for a given seed are unchanged
+  (the draws still start from `set.seed(seed)`); `seed = NULL` still uses
+  and advances the caller's stream.
+* `ge_truth()$note` is reworded (no value changes).
+
+## Faster
+
+* `dem_elasticity()`: the delta-method standard error for copulas without
+  closed forms evaluates the participation term through a Chebyshev
+  interpolant of its logarithm, checked against the exact integrals, inside
+  the jacobian only. 3.4x faster at 20 rows, 22-26x at 400 rows and 31-40x
+  with a random intercept; point estimates and per-row columns are bitwise
+  unchanged. The standard error changes by at most about 1e-7 relative in
+  the cases checked (about 6e-8 without a random intercept); the tests allow
+  1e-6. The Gaussian closed form is unchanged.
+
+## Printed output, messages and help pages
+
+* Every print method wraps its output at `getOption("width")`.
+* Printed output, messages, warnings, errors and help pages no longer cite
+  internal project codes (decision numbers, unpublished specification
+  sections, test-point labels); plain wording replaces them. Object fields
+  that held such text (`gro_bgp()$message`, `tpf_fit()$assumption`, the
+  estimand text of `reb_elasticities()`) change wording only.
+* A hedonic regression whose `G` contains a cohort (vintage) term is printed
+  as "hedonic regression with cohort effects": it follows price changes within
+  cohorts, close to the matched-model concept, not the quality-adjusted
+  hedonic concept. Its `concept` stays `"H"`.
+* `gro_bgp()` states which outputs are unit-free (all except the long-run
+  rates of the level-dependent cases), and its print method says so; the
+  `dem_twopart()` flag `distinct_maxima` is described as the code applies it
+  (no condition on the sign of the dependence); `reb_backfire()` states the
+  boundary at `epsilon = 1`.
+* The Monte Carlo scripts in `inst/montecarlo` describe their designs and
+  expected results in plain words; their code is unchanged.
+
+## Known issue
+
+* `dem_elasticity()` can stop with "maximum number of subdivisions reached"
+  from `stats::integrate()` for a Frank copula with a random intercept and
+  weak dependence (seen in one of four simulated designs, theta about 1.1).
+  The error comes from the exact integrals of the point estimates, not from
+  the standard error. It fails loudly; no wrong number is returned. Clayton,
+  Gaussian and the other Frank designs checked work.
+
+## Package
+
+* `DESCRIPTION`: a shorter title; Epoch AI and METR are listed as copyright
+  holders (`cph`) of the data they provide, with details in
+  `inst/COPYRIGHTS`; `knitr` and `rmarkdown`, which were not used, are no
+  longer suggested; the maintainer's ORCID is given in `Authors@R`; `URL`
+  and `BugReports` point to the public repository
+  <https://github.com/brassbe1982/AInferEcon>.
+* The scripts that build the companion papers' results are not shipped; the
+  independent Python log-likelihood used by the tests stays in
+  `inst/scripts/crosscheck_python`.
+* `inst/CITATION` identifies the GCET 2025 paper by its DOI only. The link to
+  the Epoch Capabilities Index page follows its move to
+  <https://epoch.ai/eci>.
+
+# Development versions (0.0.0.9000 to 0.0.0.9005)
+
+Not released. They built the package layer by layer: the core and notation,
+token tariffs and price indices with the datasets `token_prices` and
+`model_capability` (0.0.0.9001); market structure, compute capacity and the
+general equilibrium engine with `ge_calibration` (0.0.0.9002); the copula
+two-part model of token demand (0.0.0.9003); token production, agent task
+economics with `metr_horizon` and `metr_tasks`, and rebound (0.0.0.9004); and
+token-augmented growth (0.0.0.9005).
