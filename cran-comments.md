@@ -16,22 +16,24 @@ known truth.
 * Windows 11 x64 (build 26200), R 4.6.2 (2026-10-29 ucrt), maintainer's
   machine: `R CMD check --as-cran` (remote and incoming checks, PDF manual)
   of the submitted tarball AInferEcon_0.1.0.tar.gz (SHA-256
-  33f123fc8eff8ee404d963fdc489b76d9264756faa8579f1851a0aecdac0ab0c, built
+  946d6208a81406aa6c8542911bc125ba48e77d9406d983cd54d4bb03d7802110, built
   from a clean clone of https://github.com/brassbe1982/AInferEcon at commit
-  919133f), 5 Dec 2026: 0 errors | 0 warnings | 2 notes.
-* GitHub Actions on commit 919133f, 5 Dec 2026, `R CMD check --as-cran`
+  ec3da2b), 5 Dec 2026: 0 errors | 0 warnings | 2 notes.
+* GitHub Actions on commit ec3da2b, 5 Dec 2026, `R CMD check --as-cran`
   (no manual), all 9 jobs passed with `Status: OK`:
   - windows-latest: R 4.6.2 (release), R-devel (4.7.0), R 4.5.3 (oldrel-1)
   - macos-latest: R 4.6.2 (release), R-devel (4.7.0; hard dependencies only,
     `_R_CHECK_FORCE_SUGGESTS_=false`), R 4.5.3 (oldrel-1)
   - ubuntu-latest: R 4.6.2 (release; complete test suite with
     `NOT_CRAN=true`), R-devel (4.7.0), R 4.5.3 (oldrel-1)
-* win-builder, R-release and R-devel: the tarball above was uploaded on
-  5 Dec 2026; results pending (sent by e-mail to the maintainer).
 * macOS builder (mac.r-project.org), r-release-macosx-arm64, R 4.6.1
   Patched (2026-07-27 r90311), aarch64-apple-darwin23, macOS Tahoe 26.6:
   the tarball above, 5 Dec 2026: `Status: OK` (no errors, warnings or
   notes).
+* win-builder, R-release and R-devel: the tarball above was uploaded on
+  5 Dec 2026; results pending (sent by e-mail to the maintainer). An earlier
+  upload of the same day (tarball SHA-256 33f123fc..., before a correction
+  in `gro_bgp()`) is superseded; its results do not apply.
 
 ## R CMD check results
 
