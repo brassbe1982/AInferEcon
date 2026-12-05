@@ -575,9 +575,15 @@ print.gro_labour <- function(x, ...) .ie_wrap_print(x, function() {
 #'
 #' **Level-dependent AK cases** (capital regime, `ideas = FALSE`,
 #' `sigma_HT != 1`): with `init`, `A_K` (productivity of capital in the AK
-#' limit, at tau = 0), `g_AK = s_K A_K - delta_K`, the long-run `g_Y`
-#' (`max(g_AK, g_H)` for `sigma_HT > 1`, `min(g_AK, g_H)` for
-#' `sigma_HT < 1`) and `ld_limit`.
+#' limit, at tau = 0), `g_AK = s_K A_K - delta_K`, the rate of the hours
+#' branch `g_hours = g_H - g_E - g_chi` (the kink of the growth map; with
+#' `A_K` constant, `g_Z = -(1 - alpha_K)(g_E + g_chi)`), the long-run `g_Y`
+#' (`max(g_AK, g_hours)` for `sigma_HT > 1`, `min(g_AK, g_hours)` for
+#' `sigma_HT < 1`) and `ld_limit`. With `g_E + g_chi = 0`, `g_hours = g_H`.
+#' For `sigma_HT < 1` the hours limit needs `delta_K + g_hours > 0`; otherwise
+#' `K/Y` rises without bound, `g_K` tends to `-delta_K` and `g_Y` to
+#' `(1 - alpha_K) g_hours - alpha_K delta_K`; `KY` is then `Inf` and a message
+#' says so.
 #'
 #' **Units.** Every output of `gro_bgp` is asymptotic, and `A_Z` does not
 #' enter its computations. Its outputs are unit-free, except the long-run
@@ -612,7 +618,7 @@ print.gro_labour <- function(x, ...) .ie_wrap_print(x, function() {
 #'   `Theta`, `abar_K_inf`, `LS_inf`, `drv`, `slope_inf`, `c_inf`, `roots`,
 #'   `root_slopes`, `root_stable`, `continuum`, `Z_unbounded`, `ev`, `Jac`,
 #'   `conv_ev`, `rmix`, `conv`, `conv_mode`, `conv_K`, `hl`, `A_K`, `g_AK`,
-#'   `ld_limit`, `message`, `tokens`, `ideas` and `par`. Quantities that do
+#'   `g_hours`, `ld_limit`, `message`, `tokens`, `ideas` and `par`. Quantities that do
 #'   not exist for the status are `NA` (`Jac` is `NULL` outside the agents
 #'   case).
 #' @family gro
@@ -661,7 +667,7 @@ gro_bgp <- function(par, tokens = c("exogenous", "capital"), ideas = TRUE,
               continuum = cl$continuum, Z_unbounded = cl$Z_unbounded,
               ev = na, Jac = NULL, conv_ev = na, rmix = na, conv = na,
               conv_mode = NA_character_, conv_K = na, hl = na, A_K = na,
-              g_AK = na, ld_limit = NA_character_)
+              g_AK = na, g_hours = na, ld_limit = NA_character_)
   if (status == "undetermined") {
     msg <- c(msg, "the growth map does not decide; run gro_transition from init")
   }
@@ -750,14 +756,29 @@ gro_bgp <- function(par, tokens = c("exogenous", "capital"), ideas = TRUE,
       gAK <- p$s_K * AK - p$delta_K
       out$A_K <- AK
       out$g_AK <- gAK
+      # Kink of the growth map: g_X = max(g_H, g_E + g_chi + g) (sigma_HT > 1) or the
+      # min (sigma_HT < 1) switches branch at g = g_H - (g_E + g_chi). On the hours
+      # branch A_K constant (g_Z = -(1 - alpha_K)(g_E + g_chi)) gives g = g_H - g_E - g_chi.
+      gHk <- p$g_H - p$g_E - p$g_chi
+      out$g_hours <- gHk
       if (p$sigma_HT > 1) {
-        out$g_Y <- max(gAK, p$g_H)
-        out$ld_limit <- if (gAK >= p$g_H) "AK" else "hours"
+        out$g_Y <- max(gAK, gHk)
+        out$ld_limit <- if (gAK >= gHk) "AK" else "hours"
       } else {
-        out$g_Y <- min(gAK, p$g_H)
-        out$ld_limit <- if (gAK <= p$g_H) "AK_tokens_scarce" else "hours"
+        out$g_Y <- min(gAK, gHk)
+        out$ld_limit <- if (gAK <= gHk) "AK_tokens_scarce" else "hours"
       }
       out$g_K <- out$g_Y
+      # sigma_HT < 1, hours limit: the steady token intensity needs delta_K + g_hours > 0.
+      # Otherwise ET/H -> Inf, Y/K -> 0, g_K -> -delta_K and
+      # g_Y -> (1 - alpha_K) g_hours - alpha_K delta_K, with K/Y rising without bound
+      # (equal to g_hours at delta_K + g_hours = 0). This also covers g_H < -delta_K.
+      if (p$sigma_HT < 1 && out$ld_limit == "hours" && p$delta_K + gHk < -1e-14) {
+        out$g_K <- -p$delta_K
+        out$g_Y <- (1 - p$alpha_K) * gHk - p$alpha_K * p$delta_K
+        out$KY <- Inf
+        msg <- c(msg, "delta_K + g_hours < 0: K/Y rises without bound")
+      }
       out$g_YH <- out$g_Y - p$g_H
     }
   }
@@ -815,7 +836,8 @@ print.gro_bgp <- function(x, ...) .ie_wrap_print(x, function() {
     if (x$ideas && !is.na(x$research)) cat("  research:", x$research, "\n")
   }
   if (!is.na(x$ld_limit)) {
-    cat("  A_K:", f(x$A_K), " g_AK:", f(x$g_AK), " ld_limit:", x$ld_limit, "\n")
+    cat("  A_K:", f(x$A_K), " g_AK:", f(x$g_AK), " g_hours:", f(x$g_hours),
+        " ld_limit:", x$ld_limit, "\n")
   }
   if (!is.na(x$conv_mode)) {
     cat("  conv:", f(x$conv), " half-life:", f(x$hl), "years, mode:",

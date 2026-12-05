@@ -3,7 +3,26 @@
 First release. Compared with the development versions, no estimator,
 simulator or truth function returns different numbers, except the standard
 error of `dem_elasticity()` for copulas without closed forms, which changes
-within numerical tolerance (see below).
+within numerical tolerance (see below), and the long-run rate of
+`gro_bgp()` in the level-dependent AK cases when `g_E + g_chi` is not zero
+(bug fix below).
+
+## Bug fix
+
+* `gro_bgp()`, level-dependent AK cases (capital regime, no ideas,
+  `sigma_HT != 1`): the long-run growth rate is `max(g_AK, g_H - g_E - g_chi)`
+  for `sigma_HT > 1` and `min(g_AK, g_H - g_E - g_chi)` for `sigma_HT < 1`.
+  The hours branch of the growth map has its kink at `g_H - g_E - g_chi`;
+  earlier versions compared `g_AK` with `g_H`, which is right only when
+  `g_E + g_chi = 0`. The new element `g_hours` holds `g_H - g_E - g_chi`, and
+  `ld_limit` uses it. Results with `g_E + g_chi = 0` are unchanged;
+  `gro_transition()` was not affected and agrees with the corrected rate.
+* `gro_bgp()`, same cases with `sigma_HT < 1` and the hours limit: when
+  `delta_K + g_hours < 0` there is no steady token intensity; `K/Y` rises
+  without bound, `g_K` tends to `-delta_K` and `g_Y` to
+  `(1 - alpha_K) g_hours - alpha_K delta_K`. `gro_bgp()` now returns these
+  limits with `KY = Inf` and a message (earlier versions returned `g_hours`,
+  or `g_H` when `g_H < -delta_K`).
 
 ## Data
 

@@ -38,7 +38,7 @@ An object of class \code{gro_bgp}: a list with \code{status}, \code{g_Y}, \code{
 \code{Theta}, \code{abar_K_inf}, \code{LS_inf}, \code{drv}, \code{slope_inf}, \code{c_inf}, \code{roots},
 \code{root_slopes}, \code{root_stable}, \code{continuum}, \code{Z_unbounded}, \code{ev}, \code{Jac},
 \code{conv_ev}, \code{rmix}, \code{conv}, \code{conv_mode}, \code{conv_K}, \code{hl}, \code{A_K}, \code{g_AK},
-\code{ld_limit}, \code{message}, \code{tokens}, \code{ideas} and \code{par}. Quantities that do
+\code{g_hours}, \code{ld_limit}, \code{message}, \code{tokens}, \code{ideas} and \code{par}. Quantities that do
 not exist for the status are \code{NA} (\code{Jac} is \code{NULL} outside the agents
 case).
 }
@@ -99,9 +99,15 @@ input's share decays at \verb{rmix = |g_A* - g_H|}; \code{hl = log(2)/conv}.
 
 \strong{Level-dependent AK cases} (capital regime, \code{ideas = FALSE},
 \code{sigma_HT != 1}): with \code{init}, \code{A_K} (productivity of capital in the AK
-limit, at tau = 0), \verb{g_AK = s_K A_K - delta_K}, the long-run \code{g_Y}
-(\code{max(g_AK, g_H)} for \code{sigma_HT > 1}, \code{min(g_AK, g_H)} for
-\code{sigma_HT < 1}) and \code{ld_limit}.
+limit, at tau = 0), \verb{g_AK = s_K A_K - delta_K}, the rate of the hours
+branch \code{g_hours = g_H - g_E - g_chi} (the kink of the growth map; with
+\code{A_K} constant, \code{g_Z = -(1 - alpha_K)(g_E + g_chi)}), the long-run \code{g_Y}
+(\code{max(g_AK, g_hours)} for \code{sigma_HT > 1}, \code{min(g_AK, g_hours)} for
+\code{sigma_HT < 1}) and \code{ld_limit}. With \code{g_E + g_chi = 0}, \code{g_hours = g_H}.
+For \code{sigma_HT < 1} the hours limit needs \code{delta_K + g_hours > 0}; otherwise
+\code{K/Y} rises without bound, \code{g_K} tends to \code{-delta_K} and \code{g_Y} to
+\verb{(1 - alpha_K) g_hours - alpha_K delta_K}; \code{KY} is then \code{Inf} and a message
+says so.
 
 \strong{Units.} Every output of \code{gro_bgp} is asymptotic, and \code{A_Z} does not
 enter its computations. Its outputs are unit-free, except the long-run

@@ -1030,3 +1030,79 @@ test_that("Deviation (closure check section 12): knife-edge Theta = 1 under sigm
     expect_lt(abs(g[length(g)]), abs(g[3]))
   }
 })
+
+## ---- AK cases with g_E + g_chi != 0 (corrections audit of 5 Dec 2026, C-04) -------------------------
+
+test_that("AK cases: the hours branch has its kink at g_H - g_E - g_chi", {
+  # A_K constant needs g_Z = -(1 - alpha_K)(g_E + g_chi); the long-run rate is max(g_AK, g_hours)
+  # (sigma > 1) or min(g_AK, g_hours) (sigma < 1), g_hours = g_H - g_E - g_chi. Parameters of the
+  # Paper 4 calibration with s_Z = 0, no ideas; reference values from the corrected rule.
+  P <- list(alpha_K = 0.30, a = 0.20, s_K = 0.22, delta_K = 0.06, g_H = 0.01, s_c = 0.10, s_Z = 0,
+            chi_u = 1, sigma_HT = 2, g_E = 0.02, g_chi = 0, g_Z = -0.7 * 0.02)
+  ini <- function(z) list(K = 1, Z = z, H = 1, E = 1)
+  b <- gro_bgp(P, "capital", ideas = FALSE, init = ini(10))
+  expect_identical(b$status, "level_dependent")
+  expect_identical(b$ld_limit, "hours")
+  tp_near(c(b$g_AK, b$g_hours, b$g_Y), c(-0.0153175038, -0.01, -0.01), 1e-9)
+  b <- gro_bgp(P, "capital", ideas = FALSE, init = ini(12.2))
+  expect_identical(b$ld_limit, "AK")   # g_AK < g_H, but above g_H - g_E - g_chi
+  tp_near(c(b$g_AK, b$g_Y), c(-0.0054873546, -0.0054873546), 1e-9)
+  P5 <- mod(P, sigma_HT = 0.5)
+  b <- gro_bgp(P5, "capital", ideas = FALSE, init = ini(0.5))
+  expect_identical(b$ld_limit, "hours")   # g_AK < g_H, but above g_H - g_E - g_chi
+  tp_near(c(b$g_AK, b$g_Y), c(0.0056061331, -0.01), 1e-9)
+  b <- gro_bgp(P5, "capital", ideas = FALSE, init = ini(0.2))
+  expect_identical(b$ld_limit, "AK_tokens_scarce")
+  tp_near(b$g_Y, b$g_AK, 1e-15)
+  expect_lt(b$g_Y, -0.01)
+  # g_chi enters like g_E
+  b <- gro_bgp(mod(P, g_E = 0, g_chi = 0.02), "capital", ideas = FALSE, init = ini(10))
+  tp_near(c(b$g_hours, b$g_Y), c(-0.01, -0.01), 1e-12)
+  # with g_E + g_chi = 0 the rule is the earlier max/min(g_AK, g_H)
+  b <- gro_bgp(mod(P, g_E = 0, g_Z = 0), "capital", ideas = FALSE, init = ini(10))
+  tp_near(c(b$g_hours, b$g_Y), c(0.01, 0.01), 1e-12)
+})
+
+test_that("AK cases with g_E + g_chi != 0: gro_bgp agrees with the simulated transition", {
+  skip_on_cran()
+  P <- list(alpha_K = 0.30, a = 0.20, s_K = 0.22, delta_K = 0.06, g_H = 0.01, s_c = 0.10, s_Z = 0,
+            chi_u = 1, sigma_HT = 2, g_E = 0.02, g_chi = 0, g_Z = -0.7 * 0.02)
+  for (cs in list(list(P, 10), list(P, 12.2), list(mod(P, sigma_HT = 0.5), 0.5),
+                  list(mod(P, sigma_HT = 0.5), 0.2), list(mod(P, g_E = 0.01, g_chi = 0.02,
+                                                              g_Z = -0.7 * 0.03), 11))) {
+    ini <- list(K = 1, Z = cs[[2]], H = 1, E = 1)
+    b <- gro_bgp(cs[[1]], "capital", ideas = FALSE, init = ini)
+    tr <- gro_transition(cs[[1]], init = ini, tokens = "capital", ideas = FALSE, horizon = 4000,
+                         step = 0.1, out_step = 1000)
+    expect_identical(tr$status, "ok")
+    expect_lt(abs(tail(tr$path$g_Y, 1) - b$g_Y), 2e-6)
+  }
+})
+
+test_that("AK cases, sigma < 1, hours limit with delta_K + g_hours < 0: K/Y rises without bound", {
+  # Help-page rates (B with g_H 0.01, g_E 0.02, g_chi 0.05; delta_K 0.05) and A_K constant.
+  P <- mod(B, s_c = 0.10, s_Z = 0, chi_u = 1, sigma_HT = 0.5, g_H = 0.01, g_E = 0.02, g_chi = 0.05,
+           g_Z = -(1 - B$alpha_K) * 0.07)
+  b <- gro_bgp(P, "capital", ideas = FALSE, init = list(K = 1, Z = 1, H = 1, E = 1))
+  expect_identical(b$status, "level_dependent")
+  expect_identical(b$ld_limit, "hours")
+  tp_near(b$g_hours, -0.06, 1e-12)
+  tp_near(c(b$g_K, b$g_Y), c(-0.05, (1 - 0.33) * -0.06 - 0.33 * 0.05), 1e-12)
+  expect_identical(b$KY, Inf)
+  expect_match(b$message, "delta_K + g_hours < 0", fixed = TRUE)
+  # at delta_K + g_hours >= 0 the hours rate g_hours applies (the two formulas meet at equality)
+  b2 <- gro_bgp(mod(P, g_chi = 0.02, g_Z = -(1 - B$alpha_K) * 0.04), "capital", ideas = FALSE,
+                init = list(K = 1, Z = 1, H = 1, E = 1))
+  tp_near(c(b2$g_hours, b2$g_Y), c(-0.03, -0.03), 1e-12)
+  # the pre-existing case g_H < -delta_K with g_E + g_chi = 0
+  b3 <- gro_bgp(mod(P, g_H = -0.08, g_E = 0, g_chi = 0, g_Z = 0), "capital", ideas = FALSE,
+                init = list(K = 1, Z = 1, H = 1, E = 1))
+  expect_identical(b3$ld_limit, "hours")
+  tp_near(b3$g_Y, (1 - 0.33) * -0.08 - 0.33 * 0.05, 1e-12)
+  skip_on_cran()
+  tr <- gro_transition(P, init = list(K = 1, Z = 1, H = 1, E = 1), tokens = "capital", ideas = FALSE,
+                       horizon = 6000, step = 0.1, out_step = 2000)
+  expect_identical(tr$status, "ok")
+  expect_lt(abs(tail(tr$path$g_Y, 1) - b$g_Y), 1e-6)
+  expect_lt(abs(tail(tr$path$g_K, 1) + 0.05), 1e-6)
+})
