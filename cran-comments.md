@@ -30,10 +30,15 @@ known truth.
   Patched (2026-07-27 r90311), aarch64-apple-darwin23, macOS Tahoe 26.6:
   the tarball above, 5 Dec 2026: `Status: OK` (no errors, warnings or
   notes).
-* win-builder, R-release and R-devel: the tarball above was uploaded on
-  5 Dec 2026; results pending (sent by e-mail to the maintainer). An earlier
-  upload of the same day (tarball SHA-256 33f123fc..., before a correction
-  in `gro_bgp()`) is superseded; its results do not apply.
+* win-builder, the tarball above, 5 Dec 2026 (Windows Server 2022 x64):
+  - R-release, R 4.6.2 (2026-10-29 ucrt): `Status: 1 NOTE`
+  - R-devel, R Under development (unstable) (2026-11-17 r90926 ucrt):
+    `Status: 1 NOTE`
+
+  In both, the NOTE is the incoming-feasibility note: New submission, and
+  possibly misspelled words in DESCRIPTION (Jevons, Niankara, et, al).
+  An earlier upload of the same day (tarball SHA-256 33f123fc..., before a
+  correction in `gro_bgp()`) is superseded; its results do not apply.
 
 ## R CMD check results
 
@@ -52,8 +57,8 @@ known truth.
   is built; it is not created by the package. The detritus check was OK
   in all nine GitHub Actions jobs.
 
-Words in DESCRIPTION that a spell checker may flag are proper names
-(Jevons, Niankara) or terms of the field (copula, oligopoly, open-weight).
+The words flagged as possibly misspelled are spelled correctly: Jevons and
+Niankara are proper names, and "et al." is part of a citation.
 
 ## Timing
 
