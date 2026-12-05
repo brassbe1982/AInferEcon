@@ -637,12 +637,13 @@ test_that("TP-D15: Gauss-Hermite nodes; random-intercept likelihood by adaptive 
   m1 <- mk("gaussian", seq_len(nrow(sim)))
   ad <- c(`1` = -310.693119691716, `3` = -310.688280199816, `5` = -310.688103588030, `7` = -310.688103519492)
   na <- c(`1` = -312.749667163485, `3` = -310.679624357167, `5` = -310.688172653748, `7` = -310.688103382689)
-  ## reference values to 1e-8 in the complete suite; in CRAN mode to 1e-6 (relative 3e-9), because the
-  ## one-node adaptive value differed by 1.07e-7 on macOS with R 4.5.3 (GitHub Actions, 5 Dec 2026)
-  tq <- if (identical(Sys.getenv("NOT_CRAN"), "true")) 1e-8 else 1e-6
+  ## reference values to 1e-8, except the one-node adaptive value (a Laplace approximation at a numerically
+  ## found mode), which is checked to 1e-6 (relative 3e-9): it differed by 1.1e-7 (macOS) and 2.3e-7 (Ubuntu)
+  ## from the Windows reference in GitHub Actions, 5 Dec 2026, while the other values agreed to 1e-8
   for (nq in c(1, 3, 5, 7)) {
-    expect_near(sum(.dem_re_ll(p, m1, nq = nq)), ad[[as.character(nq)]], tq, label = paste("adaptive", nq))
-    expect_near(sum(.dem_re_ll(p, m1, nq = nq, adaptive = FALSE)), na[[as.character(nq)]], tq, label = paste("non-adaptive", nq))
+    expect_near(sum(.dem_re_ll(p, m1, nq = nq)), ad[[as.character(nq)]], if (nq == 1) 1e-6 else 1e-8,
+                label = paste("adaptive", nq))
+    expect_near(sum(.dem_re_ll(p, m1, nq = nq, adaptive = FALSE)), na[[as.character(nq)]], 1e-8, label = paste("non-adaptive", nq))
   }
   ## (d) clusters of five against stats::integrate
   ref_d <- list(list("gaussian", "probit", "lognormal", -300.5264583777, -1.89e-11, 0),
