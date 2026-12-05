@@ -2,11 +2,6 @@
 
 This is a first submission of AInferEcon (version 0.1.0).
 
-[DRAFT, 5 Dec 2026. NOT SUBMITTED. Every `[...]` placeholder below must be
-filled or removed, and the maintainer must approve the submission, before
-this file is used. Paste this text into the comments box of the CRAN
-submission form; do not put this file into the package.]
-
 AInferEcon provides tools for the economics of AI inference, in which
 metered tokens are the unit of a quality-differentiated, capacity-constrained
 service: token tariffs and nonlinear pricing, quality-adjusted price indices,
@@ -19,17 +14,22 @@ known truth.
 ## Test environments
 
 * Windows 11 x64 (build 26200), R 4.6.2 (2026-10-29 ucrt), maintainer's
-  machine: `R CMD check --as-cran` on the submitted tarball
-  (AInferEcon_0.1.0.tar.gz, SHA-256 07a362da...7e64), PDF manual included:
-  0 errors | 0 warnings | 2 notes (log in this folder, 5 Dec 2026).
-* Same machine, complete test suite with `NOT_CRAN = "true"`: see
-  `tests_summary.txt`.
-* **Not yet run** (each needs the maintainer's approval):
-  - win-builder R-devel and R-release: [results to be added]
-  - macOS builder (mac.r-project.org): [results to be added]
-  - GitHub Actions, 9 jobs (Windows, macOS and Ubuntu with R release, devel
-    and oldrel-1): the workflow is written but no repository exists yet, so
-    it has never run. [results to be added, or remove this line]
+  machine: `R CMD check --as-cran` (remote and incoming checks, PDF manual)
+  of the submitted tarball AInferEcon_0.1.0.tar.gz (SHA-256
+  33f123fc8eff8ee404d963fdc489b76d9264756faa8579f1851a0aecdac0ab0c, built
+  from a clean clone of https://github.com/brassbe1982/AInferEcon at commit
+  919133f), 5 Dec 2026: 0 errors | 0 warnings | 2 notes.
+* GitHub Actions on commit 919133f, 5 Dec 2026, `R CMD check --as-cran`
+  (no manual), all 9 jobs passed with `Status: OK`:
+  - windows-latest: R 4.6.2 (release), R-devel (4.7.0), R 4.5.3 (oldrel-1)
+  - macos-latest: R 4.6.2 (release), R-devel (4.7.0; hard dependencies only,
+    `_R_CHECK_FORCE_SUGGESTS_=false`), R 4.5.3 (oldrel-1)
+  - ubuntu-latest: R 4.6.2 (release; complete test suite with
+    `NOT_CRAN=true`), R-devel (4.7.0), R 4.5.3 (oldrel-1)
+* win-builder, R-release and R-devel: the tarball above was uploaded on
+  5 Dec 2026; results pending (sent by e-mail to the maintainer).
+* macOS builder (mac.r-project.org), R-release: the tarball above was
+  uploaded on 5 Dec 2026; results pending.
 
 ## R CMD check results
 
@@ -45,21 +45,22 @@ known truth.
   `Found the following files/directories: 'lastMiKTeXException'`
 
   This file is written by the local MiKTeX installation while the PDF manual
-  is built; it is not created by the package and is not expected on CRAN's
-  machines. [Confirm with the win-builder result; remove this item if the
-  note does not appear there.]
+  is built; it is not created by the package. The detritus check was OK
+  in all nine GitHub Actions jobs.
 
 Words in DESCRIPTION that a spell checker may flag are proper names
 (Jevons, Niankara) or terms of the field (copula, oligopoly, open-weight).
 
 ## Timing
 
-The local check takes about 3.5 minutes, of which about 75 seconds is the
-incoming-feasibility step (network). Examples take about 4 seconds in total;
-the slowest, `dem_select()`, takes about 1.2 seconds. Tests take about 65
-seconds in CRAN mode. Slow test blocks call `testthat::skip_on_cran()` and
-run when `NOT_CRAN` is `"true"` (the complete suite takes about 40 minutes,
-mainly the copula two-part model tests).
+The local check takes about 3.5 minutes, of which up to about 105 seconds
+is the incoming-feasibility step (network). Examples take about 4 seconds in
+total; the slowest, `dem_select()`, takes about 1.2 seconds. Tests take
+about 50 to 70 seconds in CRAN mode. Slow test blocks call
+`testthat::skip_on_cran()` and run when `NOT_CRAN` is `"true"` (the complete
+suite takes about 30 to 40 minutes, mainly the copula two-part model tests).
+A few numerical reference comparisons use cross-platform tolerances in CRAN
+mode and the strict values only when `NOT_CRAN` is `"true"`.
 
 ## Other
 
@@ -78,3 +79,7 @@ mainly the copula two-part model tests).
   Epoch AI and METR are listed as copyright holders (`cph`) in `Authors@R`.
 * `URL` and `BugReports` in `DESCRIPTION` point to the public repository
   <https://github.com/brassbe1982/AInferEcon>.
+
+## Downstream dependencies
+
+There are none (first submission).
