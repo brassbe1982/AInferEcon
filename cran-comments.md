@@ -28,8 +28,10 @@ known truth.
     `NOT_CRAN=true`), R-devel (4.7.0), R 4.5.3 (oldrel-1)
 * win-builder, R-release and R-devel: the tarball above was uploaded on
   5 Dec 2026; results pending (sent by e-mail to the maintainer).
-* macOS builder (mac.r-project.org), R-release: the tarball above was
-  uploaded on 5 Dec 2026; results pending.
+* macOS builder (mac.r-project.org), r-release-macosx-arm64, R 4.6.1
+  Patched (2026-07-27 r90311), aarch64-apple-darwin23, macOS Tahoe 26.6:
+  the tarball above, 5 Dec 2026: `Status: OK` (no errors, warnings or
+  notes).
 
 ## R CMD check results
 
