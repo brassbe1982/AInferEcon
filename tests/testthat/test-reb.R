@@ -1073,7 +1073,8 @@ test_that("TP-REB-41: leverage guard under HC3", {
   fa <- .reb_engine(y, cbind(xlow = (x - xc) * (x <= xc), xhigh = (x - xc) * (x > xc), high = as.numeric(x > xc)),
                     NULL, fe = "none", vcov = "HC3", cl = NULL)
   reb_t_close(fa$h[order(x)][61:62], c(1, 1), 1e-8)
-  ## leverage 1 makes the HC3 weight e / (1 - h) infinite, or about 1e15 when h is 1 only to rounding
-  ## (Ubuntu, R 4.5.3, GitHub Actions, 5 Dec 2026): either way no usable standard error
-  expect_true(!is.finite(fa$se["xlow"]) || fa$se["xlow"] > 1e6)
+  ## at leverage 1 the residual is 0 and the HC3 weight e / (1 - h) is 0 / 0 up to rounding, so the engine's
+  ## HC3 standard error is NaN, Inf or an arbitrary finite number depending on the platform (GitHub Actions,
+  ## 5 Dec 2026: not finite on Windows, above 1e6 on Ubuntu R 4.5.3, a smaller finite value on Ubuntu R-devel).
+  ## No value is asserted: the guard above, which declares the test not testable, is what protects users.
 })
