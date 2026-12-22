@@ -150,6 +150,10 @@ mkt_cournot(5, 0.4, 0.5, 1:5)
   every function by layer.
 - The simulators (`*_sim()`) and truth functions (`*_truth()`) let you
   check a method against known values.
+- The course [Economics of AI
+  Inference](https://brassbe1982.github.io/ai-inference-course/) teaches
+  the package layer by layer, with labs; it is also available [in
+  French](https://brassbe1982.github.io/ai-inference-course/fr/).
 - [`ie_notation()`](https://brassbe1982.github.io/AInferEcon/reference/ie_notation.md)
   lists the symbols used across the package.
 - `citation("AInferEcon")` gives the references to cite.

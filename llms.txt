@@ -27,6 +27,11 @@ From a source tarball:
 install.packages("AInferEcon_0.1.0.tar.gz", repos = NULL, type = "source")
 ```
 
+The package is taught in the course [Economics of AI
+Inference](https://brassbe1982.github.io/ai-inference-course/) (also [in
+French](https://brassbe1982.github.io/ai-inference-course/fr/)), week by
+week and layer by layer.
+
 The companion Shiny platform is at
 <https://github.com/brassbe1982/AInferEconapp>. Bug reports:
 <https://github.com/brassbe1982/AInferEcon/issues>.
