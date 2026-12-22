@@ -1,0 +1,9 @@
+pandoc: '3.10'
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  AInferEcon: AInferEcon.html
+last_built: 2026-12-22T04:13Z
+urls:
+  reference: https://brassbe1982.github.io/AInferEcon/reference
+  article: https://brassbe1982.github.io/AInferEcon/articles
